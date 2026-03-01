@@ -1,0 +1,62 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Tenant {
+  id         String      @id @default(uuid())
+  lawyers    Laywer[]
+  assistants Assistant[]
+  cases      Case[]
+}
+
+model Laywer {
+  id         String @id @default(uuid())
+  name       String
+  surname    String
+  identityNo String
+
+  tenant   Tenant @relation(fields: [tenantId], references: [id])
+  tenantId String
+
+  cases Case[]
+}
+
+model Assistant {
+  id         String @id @default(uuid())
+  name       String
+  surname    String
+  identityNo String
+
+  tenant   Tenant @relation(fields: [tenantId], references: [id])
+  tenantId String
+
+  caseAssignments CaseAssistant[]
+}
+
+model Case {
+  id   String @id @default(uuid())
+  name String
+
+  tenant   Tenant @relation(fields: [tenantId], references: [id])
+  tenantId String
+
+  lawyers              Laywer[]
+  assistantAssignments CaseAssistant[]
+}
+
+model CaseAssistant {
+  case   Case   @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  caseId String
+
+  assistant   Assistant @relation(fields: [assistantId], references: [id], onDelete: Cascade)
+  assistantId String
+
+  canView   Boolean @default(false)
+  canUpdate Boolean @default(false)
+
+  @@unique([caseId, assistantId])
+}
