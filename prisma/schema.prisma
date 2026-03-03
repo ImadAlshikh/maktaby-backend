@@ -11,6 +11,9 @@ model Tenant {
   lawyers    Laywer[]
   assistants Assistant[]
   cases      Case[]
+  roles      Role[]
+
+  created_at DateTime @default(now())
 }
 
 model Laywer {
@@ -59,4 +62,18 @@ model CaseAssistant {
   canUpdate Boolean @default(false)
 
   @@unique([caseId, assistantId])
+}
+
+model Role {
+  id          String       @id @default(uuid())
+  tenant      Tenant       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  tenantId    String
+  name        String       @unique
+  permissions Permission[]
+}
+
+model Permission {
+  id    String @id @default(uuid())
+  key   String @unique
+  roles Role[]
 }
