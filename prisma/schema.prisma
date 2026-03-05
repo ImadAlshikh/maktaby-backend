@@ -6,49 +6,91 @@ datasource db {
   provider = "postgresql"
 }
 
+enum LawyerRole {
+  ADMIN
+  MEMBER
+}
+
 model Tenant {
   id         String      @id @default(uuid())
-  lawyers    Laywer[]
+  name       String
+  lawyers    Lawyer[]
   assistants Assistant[]
   cases      Case[]
   roles      Role[]
 
-  created_at DateTime @default(now())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
-model Laywer {
-  id         String @id @default(uuid())
+model Lawyer {
+  id         String  @id @default(uuid())
   name       String
   surname    String
+  email      String? //change it to require later
+  phone      String?
   identityNo String
+
+  role LawyerRole @default(MEMBER)
 
   tenant   Tenant @relation(fields: [tenantId], references: [id])
   tenantId String
 
   cases Case[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model Assistant {
   id         String @id @default(uuid())
   name       String
   surname    String
+  email      String
+  phoneNo    String
   identityNo String
 
   tenant   Tenant @relation(fields: [tenantId], references: [id])
   tenantId String
 
   caseAssignments CaseAssistant[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Client {
+  id         String @id @default(uuid())
+  name       String
+  surname    String
+  email      String
+  phone      String
+  identityNo String
+
+  cases Case[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model Case {
-  id   String @id @default(uuid())
-  name String
+  id          String  @id @default(uuid())
+  title       String
+  description String?
+
+  files File[]
 
   tenant   Tenant @relation(fields: [tenantId], references: [id])
   tenantId String
 
-  lawyers              Laywer[]
+  lawyers              Lawyer[]
   assistantAssignments CaseAssistant[]
+
+  client   Client @relation(fields: [clientId], references: [id])
+  clientId String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model CaseAssistant {
@@ -65,10 +107,12 @@ model CaseAssistant {
 }
 
 model Role {
-  id          String       @id @default(uuid())
-  tenant      Tenant       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  tenantId    String
-  name        String       @unique
+  id   String @id @default(uuid())
+  name String @unique
+
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  tenantId String
+
   permissions Permission[]
 }
 
@@ -76,4 +120,16 @@ model Permission {
   id    String @id @default(uuid())
   key   String @unique
   roles Role[]
+}
+
+model File {
+  id    String @id @default(uuid())
+  title String
+  key   String
+
+  case   Case   @relation(fields: [caseId], references: [id])
+  caseId String
+
+  lastUpdated DateTime?
+  uploadedAt  DateTime  @default(now())
 }

@@ -1,15 +1,27 @@
 import { Module } from '@nestjs/common';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
-import { TenantModule } from './modules/tenant/tenant.module';
+import { TenantsModule } from './modules/tenants/tenants.module';
 import { LawyersModule } from './modules/lawyers/lawyers.module';
-import { LaywersController } from './modules/laywers/laywers.controller';
-import { PrismaModule } from './prisma/prisma/prisma.module';
 import { PrismaModule } from './prisma/prisma.module';
+import { TenantMembershipsModule } from './modules/tenant-memberships/tenant-memberships.module';
+import { ConfigModule } from '@nestjs/config';
+import { CasesModule } from './modules/cases/cases.module';
+import { ClientsModule } from './modules/clients/clients.module';
 
 @Module({
-  imports: [TenantModule, LawyersModule, PrismaModule],
-  controllers: [AppController, LaywersController],
+  imports: [
+    ConfigModule.forRoot({
+      isGlobal: true,
+    }),
+    TenantsModule,
+    LawyersModule,
+    PrismaModule,
+    TenantMembershipsModule,
+    CasesModule,
+    ClientsModule,
+  ],
+  controllers: [AppController],
   providers: [AppService],
 })
 export class AppModule {}
