@@ -6,36 +6,47 @@ datasource db {
   provider = "postgresql"
 }
 
-enum LawyerRole {
+enum UserRole {
   ADMIN
-  MEMBER
+  LAWYER
+  ASSISTANT
+  CLIENT
 }
 
 model Tenant {
-  id         String      @id @default(uuid())
-  name       String
-  lawyers    Lawyer[]
-  assistants Assistant[]
-  clients    Client[]
-  cases      Case[]
-  roles      Role[]
+  id   String @id @default(uuid())
+  name String
+
+  users User[]
+  cases Case[]
+  roles Role[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @default(now()) @updatedAt
 }
 
-model Lawyer {
-  id         String  @id @default(uuid())
+model User {
+  id         String   @id @default(uuid())
   name       String
   surname    String
-  email      String? //change it to require later
-  phone      String?
+  email      String
+  phone      String
   identityNo String
+  role       UserRole
 
-  role LawyerRole @default(MEMBER)
+  lawyer    Lawyer?
+  assistant Assistant?
+  client    Client?
 
   tenant   Tenant @relation(fields: [tenantId], references: [id])
   tenantId String
+}
+
+model Lawyer {
+  id String @id @default(uuid())
+
+  user   User   @relation(fields: [userId], references: [id])
+  userId String @unique
 
   cases Case[]
 
@@ -44,15 +55,10 @@ model Lawyer {
 }
 
 model Assistant {
-  id         String @id @default(uuid())
-  name       String
-  surname    String
-  email      String
-  phoneNo    String
-  identityNo String
+  id String @id @default(uuid())
 
-  tenant   Tenant @relation(fields: [tenantId], references: [id])
-  tenantId String
+  user   User   @relation(fields: [userId], references: [id])
+  userId String @unique
 
   caseAssignments CaseAssistant[]
 
@@ -61,17 +67,12 @@ model Assistant {
 }
 
 model Client {
-  id         String @id @default(uuid())
-  name       String
-  surname    String
-  email      String
-  phone      String
-  identityNo String
+  id String @id @default(uuid())
 
   cases Case[]
 
-  tenant   Tenant @relation(fields: [tenantId], references: [id])
-  tenantId String
+  user   User   @relation(fields: [userId], references: [id])
+  userId String @unique
 
   createdAt DateTime @default(now())
   updatedAt DateTime @default(now()) @updatedAt

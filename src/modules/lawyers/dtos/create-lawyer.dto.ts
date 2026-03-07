@@ -1,17 +1,9 @@
-import { IsOptional, IsString, IsUUID } from 'class-validator';
+import { Type } from 'class-transformer';
+import { ValidateNested } from 'class-validator';
+import { CreateUserDto } from 'src/modules/users/dtos/create-user.dto';
 
 export class CreateLawyerDto {
-  @IsString()
-  name: string;
-  @IsString()
-  surname: string;
-  @IsString()
-  email: string;
-  @IsOptional()
-  @IsString()
-  phone: string;
-  @IsString()
-  identityNo: string;
-  @IsUUID()
-  tenantId: string;
+  @ValidateNested()
+  @Type(() => CreateUserDto)
+  user: CreateUserDto;
 }

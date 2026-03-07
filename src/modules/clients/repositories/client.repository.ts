@@ -1,13 +1,15 @@
 import { Injectable } from '@nestjs/common';
-import { Prisma } from '@prisma/client';
 import { PrismaService } from 'src/prisma/prisma.service';
+import { CreateClientDto } from '../dtos/create-client.dto';
 
 @Injectable()
 export class ClientRepository {
   constructor(private readonly prismaService: PrismaService) {}
 
-  create(data: Prisma.ClientUncheckedCreateInput) {
-    return this.prismaService.client.create({ data });
+  create(data: CreateClientDto) {
+    return this.prismaService.client.create({
+      data: { user: { create: { ...data.user, role: 'CLIENT' } } },
+    });
   }
 
   getById(id: string) {
@@ -15,6 +17,8 @@ export class ClientRepository {
   }
 
   getByTenant(id: string) {
-    return this.prismaService.client.findMany({ where: { tenantId: id } });
+    return this.prismaService.client.findMany({
+      where: { user: { tenantId: id } },
+    });
   }
 }
