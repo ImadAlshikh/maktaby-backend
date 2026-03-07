@@ -13,4 +13,8 @@ export class ClientsService {
   getById(id:string){
     return this.clientRepo.getById(id)
   }
+
+  getByTenant(id:string){
+    return this.clientRepo.getByTenant(id)
+  }
 }

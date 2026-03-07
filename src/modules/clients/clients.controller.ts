@@ -13,6 +13,11 @@ export class ClientsController {
 
   @Get(':id')
   getById(@Param('id') id: string) {
-    return this.clientsService.getById(id)
+    return this.clientsService.getById(id);
+  }
+
+  @Get('by-tenant/:id')
+  getByTenant(@Param('id') id: string) {
+    return this.clientsService.getByTenant(id);
   }
 }

@@ -9,4 +9,8 @@ export class CasesService {
   create(data: CreateCaseDto) {
     return this.CaseRepository.create(data);
   }
+
+  getByTenant(id: string) {
+    return this.CaseRepository.getByTenant(id);
+  }
 }

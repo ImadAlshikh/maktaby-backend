@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Post } from '@nestjs/common';
+import { Body, Controller, Post } from '@nestjs/common';
 import { AddMemberDto } from './dtos/add-member.dto';
 import { TenantMembershipsService } from './tenant-memberships.service';
 

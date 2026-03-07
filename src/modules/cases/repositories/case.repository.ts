@@ -11,4 +11,8 @@ export class CaseRepository {
       data,
     });
   }
+
+  getByTenant(id: string) {
+    return this.prismaService.case.findMany({ where: { tenantId: id } });
+  }
 }

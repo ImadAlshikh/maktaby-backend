@@ -13,4 +13,8 @@ export class ClientRepository {
   getById(id: string) {
     return this.prismaService.client.findUnique({ where: { id } });
   }
+
+  getByTenant(id: string) {
+    return this.prismaService.client.findMany({ where: { tenantId: id } });
+  }
 }

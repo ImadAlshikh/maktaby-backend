@@ -8,6 +8,8 @@ import { TenantMembershipsModule } from './modules/tenant-memberships/tenant-mem
 import { ConfigModule } from '@nestjs/config';
 import { CasesModule } from './modules/cases/cases.module';
 import { ClientsModule } from './modules/clients/clients.module';
+import { FilesModule } from './modules/files/files.module';
+import { AuthModule } from './modules/auth/auth.module';
 
 @Module({
   imports: [
@@ -20,6 +22,8 @@ import { ClientsModule } from './modules/clients/clients.module';
     TenantMembershipsModule,
     CasesModule,
     ClientsModule,
+    FilesModule,
+    AuthModule,
   ],
   controllers: [AppController],
   providers: [AppService],
