@@ -1,5 +1,4 @@
 import { Injectable } from '@nestjs/common';
-import { Prisma } from '@prisma/client';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { CreateLawyerDto } from '../dtos/create-lawyer.dto';
 
@@ -7,25 +6,58 @@ import { CreateLawyerDto } from '../dtos/create-lawyer.dto';
 export class LawyerRepository {
   constructor(private readonly prismaService: PrismaService) {}
 
-  create(data: CreateLawyerDto) {
+  async create(data: CreateLawyerDto) {
+    const { tenantId, ...userData } = data.user;
+
     return this.prismaService.lawyer.create({
       data: {
         user: {
           create: {
-            ...data.user,
-
-            role: 'LAWYER',
+            ...userData,
+            tenantUsers: {
+              create: {
+                tenantId,
+                role: 'LAWYER',
+              },
+            },
           },
+        },
+      },
+      include: {
+        user: { include: { tenantUsers: true } },
+      },
+    });
+  }
+
+  async getAllByTenant(tenantId: string) {
+    return this.prismaService.lawyer.findMany({
+      where: { user: { tenantUsers: { some: { tenantId } } } },
+      include: { user: { include: { tenantUsers: { where: { tenantId } } } } },
+    });
+  }
+
+  async getById(id: string, tenantId?: string) {
+    return this.prismaService.lawyer.findUnique({
+      where: { id },
+      include: {
+        user: {
+          include: tenantId
+            ? { tenantUsers: { where: { tenantId } } }
+            : { tenantUsers: true },
         },
       },
     });
   }
 
-  getAll() {
-    return this.prismaService.lawyer.findMany();
+  async getByEmailAndTenant(email: string, tenantId: string) {
+    return this.prismaService.user.findUnique({
+      where: { email },
+      include: {
+        tenantUsers: { where: { tenantId } },
+        lawyer: true,
+      },
+    });
   }
 
-  getById(id: string) {
-    return this.prismaService.lawyer.findUnique({ where: { id } });
-  }
+  getAll() {}
 }

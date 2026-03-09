@@ -1,6 +1,44 @@
-import { Injectable } from '@nestjs/common';
+import { ForbiddenException, Injectable } from '@nestjs/common';
+import { UsersService } from '../users/users.service';
+import { PasswordService } from 'src/common/security/password.service';
+import { JwtService } from '@nestjs/jwt';
 
 @Injectable()
 export class AuthService {
-  async validate(email: string, password: string) {}
+  constructor(
+    private readonly usersService: UsersService,
+    private readonly passwordService: PasswordService,
+    private readonly jwtService: JwtService,
+  ) {}
+
+  async validate(email: string, password: string) {
+    const user = await this.usersService.getUserByEmail(email);
+    if (!user || !user.password) {
+      return null;
+    }
+    const isMatch = await this.passwordService.verify(user.password, password);
+    if (!isMatch) {
+      return null;
+    }
+
+    const { password: _, ...result } = user;
+    return result;
+  }
+
+  async login(user: any) {
+    const payload = { sub: user.id, email: user.email };
+    return this.jwtService.sign(payload);
+  }
+
+  async selectTenant(user: any, tenantId: string) {
+    const dbUser = await this.usersService.getUserByEmail(user.email);
+    const isAvailableTenant = dbUser?.tenantUsers.find(
+      (tu) => tu.tenantId === tenantId,
+    );
+    if (!isAvailableTenant) {
+      throw new ForbiddenException('Tenant not allowed');
+    }
+    const payload = { sub: user.sub, email: user.email, tenantId };
+    return this.jwtService.sign(payload);
+  }
 }

@@ -13,6 +13,6 @@ export class CasesController {
 
   @Get('by-tenant/:id')
   getByTenant(@Param(':id') id: string) {
-    return this.casesService.getByTenant(id)
+    return this.casesService.getByTenant(id);
   }
 }

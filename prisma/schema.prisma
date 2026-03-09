@@ -17,29 +17,37 @@ model Tenant {
   id   String @id @default(uuid())
   name String
 
-  users User[]
-  cases Case[]
-  roles Role[]
+  tenantUsers TenantUser[]
+  cases       Case[]
+  roles       Role[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @default(now()) @updatedAt
 }
 
 model User {
-  id         String   @id @default(uuid())
+  id         String     @id @default(uuid())
   name       String
   surname    String
-  email      String
+  email      String     @unique
+  password   String?
   phone      String
-  identityNo String
-  role       UserRole
+  identityNo String     @unique
+  lawyer     Lawyer?
+  assistant  Assistant?
+  client     Client?
 
-  lawyer    Lawyer?
-  assistant Assistant?
-  client    Client?
+  tenantUsers TenantUser[]
+}
 
-  tenant   Tenant @relation(fields: [tenantId], references: [id])
+model TenantUser {
+  tenant   Tenant   @relation(fields: [tenantId], references: [id])
   tenantId String
+  user     User     @relation(fields: [userId], references: [id])
+  userId   String
+  role     UserRole
+
+  @@id([tenantId, userId])
 }
 
 model Lawyer {
@@ -113,12 +121,14 @@ model CaseAssistant {
 
 model Role {
   id   String @id @default(uuid())
-  name String @unique
+  name String
 
   tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   tenantId String
 
   permissions Permission[]
+
+  @@unique([tenantId, name])
 }
 
 model Permission {

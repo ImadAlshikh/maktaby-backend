@@ -18,15 +18,18 @@ export class TenantMembershipRepository {
             user: {
               create: {
                 ...data.user,
-                role: UserRole.ADMIN,
-                tenantId: tenant.id,
+                tenantUsers: {
+                  create: {
+                    role: 'ADMIN',
+                    tenantId: tenant.id,
+                  },
+                },
               },
             },
           },
-          include: { tenant: true },
         });
 
-        return lawyer;
+        return tenant;
       },
     );
   }

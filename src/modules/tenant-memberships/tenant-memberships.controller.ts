@@ -1,7 +1,9 @@
-import { Body, Controller, Post } from '@nestjs/common';
+import { Body, Controller, Post, UseGuards } from '@nestjs/common';
 import { AddMemberDto } from './dtos/add-member.dto';
 import { TenantMembershipsService } from './tenant-memberships.service';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 
+@UseGuards(JwtAuthGuard)
 @Controller('tenants/member')
 export class TenantMembershipsController {
   constructor(private readonly membershipService: TenantMembershipsService) {}
