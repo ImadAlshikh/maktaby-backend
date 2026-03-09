@@ -13,6 +13,12 @@ enum UserRole {
   CLIENT
 }
 
+enum AssignmentRole {
+  VIEWER
+  EDITOR
+  LEAD
+}
+
 model Tenant {
   id   String @id @default(uuid())
   name String
@@ -113,8 +119,7 @@ model CaseAssistant {
   assistant   Assistant @relation(fields: [assistantId], references: [id], onDelete: Cascade)
   assistantId String
 
-  canView   Boolean @default(false)
-  canUpdate Boolean @default(false)
+  role AssignmentRole @default(VIEWER)
 
   @@unique([caseId, assistantId])
 }

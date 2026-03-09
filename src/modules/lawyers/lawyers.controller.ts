@@ -8,7 +8,7 @@ export class LawyersController {
 
   @Post()
   create(@Body() data: CreateLawyerDto) {
-    return this.laywersService.create(data);
+    return this.laywersService  .create(data);
   }
 
   @Get()
