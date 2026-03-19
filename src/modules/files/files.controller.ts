@@ -9,7 +9,7 @@ import {
   UseInterceptors,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
-import { UploadFileDto } from './dtos/upload-file.dto';
+import { UploadFileDto } from './dtos/file.upload.dto';
 import { FilesService } from './files.service';
 import { randomUUID } from 'node:crypto';
 

@@ -1,13 +1,13 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from 'src/prisma/prisma.service';
-import { CreateLawyerDto } from '../dtos/create-lawyer.dto';
+import { CreateLawyerDto } from '../dtos/lawyer.create.dto';
 
 @Injectable()
 export class LawyerRepository {
   constructor(private readonly prismaService: PrismaService) {}
 
-  async create(data: CreateLawyerDto) {
-    const { tenantId, ...userData } = data.user;
+  async create(data: CreateLawyerDto, tenantId: string) {
+    const userData = data.user;
 
     return this.prismaService.lawyer.create({
       data: {
@@ -45,6 +45,12 @@ export class LawyerRepository {
             ? { tenantUsers: { where: { tenantId } } }
             : { tenantUsers: true },
         },
+        cases: {
+          select: {
+            id: true, title: true, caseNumber: true, status: true, category: true,
+            client: { include: { user: { select: { name: true, surname: true } } } },
+          },
+        },
       },
     });
   }
@@ -59,5 +65,9 @@ export class LawyerRepository {
     });
   }
 
-  getAll() {}
+  getAll(tenantId: string) {
+    return this.prismaService.user.findMany({
+      where: { tenantUsers: { every: { tenantId, role: 'LAWYER' } } },
+    });
+  }
 }

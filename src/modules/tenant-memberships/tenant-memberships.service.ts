@@ -1,6 +1,6 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { TenantMembershipRepository } from './repositories/tenant-membership.repository';
-import { AddMemberDto } from './dtos/add-member.dto';
+import { AddMemberDto } from './dtos/tenant-membership.add-member.dto';
 import { PasswordService } from 'src/common/security/password.service';
 @Injectable()
 export class TenantMembershipsService {

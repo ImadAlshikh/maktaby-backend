@@ -1,6 +1,6 @@
 import { Type } from 'class-transformer';
 import { ValidateNested } from 'class-validator';
-import { CreateLawyerDto } from 'src/modules/lawyers/dtos/create-lawyer.dto';
+import { CreateLawyerDto } from 'src/modules/lawyers/dtos/lawyer.create.dto';
 import { CreateTenantDto } from 'src/modules/tenants/dtos/create-tenant.dto';
 import { CreateUserWithoutTenantDto } from 'src/modules/users/dtos/create-user.dto';
 

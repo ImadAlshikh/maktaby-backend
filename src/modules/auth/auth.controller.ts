@@ -1,7 +1,15 @@
-import { Body, Controller, Post, Request, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Post,
+  Request,
+  UseGuards,
+} from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { LocalAuthGuard } from './guards/local-auth.guard';
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
+import { TenantJwtAuthGuard } from './guards/tenant-jwt-auth.guard';
 
 @Controller('auth')
 export class AuthController {
@@ -14,7 +22,13 @@ export class AuthController {
     return { access_token: token };
   }
 
-  @UseGuards(JwtAuthGuard)  
+  @UseGuards(JwtAuthGuard)
+  @Get('profile')
+  async getProfile(@Request() req: any) {
+    return this.authService.getProfile(req.user);
+  }
+
+  @UseGuards(JwtAuthGuard)
   @Post('select-tenant')
   async selectTenant(@Request() req: any, @Body('tenantId') tenantId: string) {
     const token = await this.authService.selectTenant(req.user, tenantId);

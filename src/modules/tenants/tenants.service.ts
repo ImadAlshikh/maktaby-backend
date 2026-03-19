@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { TenantRepository } from './repositories/tenant.repository';
-import { CreateTenantDto } from './dtos/create-tenant.dto';
+import { CreateTenantDto } from './dtos/tenant.create.dto';
 
 @Injectable()
 export class TenantsService {

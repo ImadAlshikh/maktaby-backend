@@ -1,12 +1,10 @@
 import { IsString, IsUUID } from 'class-validator';
 
-export class CreateCaseDto {
+export class UploadFileDto {
   @IsString()
   title: string;
-
+  @IsUUID()
+  caseId: string;
   @IsUUID()
   tenantId: string;
-
-  @IsUUID()
-  clientId: string;
 }

@@ -5,21 +5,21 @@ import { TenantsModule } from './modules/tenants/tenants.module';
 import { LawyersModule } from './modules/lawyers/lawyers.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { TenantMembershipsModule } from './modules/tenant-memberships/tenant-memberships.module';
-import { ConfigModule, ConfigService } from '@nestjs/config';
+import { ConfigModule } from '@nestjs/config';
 import { CasesModule } from './modules/cases/cases.module';
 import { ClientsModule } from './modules/clients/clients.module';
 import { FilesModule } from './modules/files/files.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { UsersModule } from './modules/users/users.module';
 import { PasswordModule } from './common/security/password.module';
-import { JwtModule } from '@nestjs/jwt';
+import { AssistantsModule } from './modules/assistants/assistants.module';
+import { CourtsModule } from './modules/courts/courts.module';
 
 @Module({
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
     }),
-
     TenantsModule,
     LawyersModule,
     PrismaModule,
@@ -30,6 +30,8 @@ import { JwtModule } from '@nestjs/jwt';
     UsersModule,
     PasswordModule,
     AuthModule,
+    AssistantsModule,
+    CourtsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

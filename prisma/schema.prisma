@@ -6,98 +6,232 @@ datasource db {
   provider = "postgresql"
 }
 
-enum UserRole {
-  ADMIN
-  LAWYER
-  ASSISTANT
-  CLIENT
-}
+//////////////////////////////////////////
+/// ENUMS
+//////////////////////////////////////////
 
+// For case assignment roles
 enum AssignmentRole {
   VIEWER
   EDITOR
   LEAD
 }
 
+// Case status
+enum CaseStatus {
+  OPEN
+  IN_PROGRESS
+  CLOSED
+  CANCELLED
+  PAUSED
+}
+
+// Case categories
+// enum CaseCategory {
+//   CIVIL
+//   CRIMINAL
+//   FAMILY
+//   LABOR
+//   ADMINISTRATIVE
+//   COMMERCIAL
+//   OTHER
+// }
+
+//////////////////////////////////////////
+/// USERS MODULE
+//////////////////////////////////////////
+model User {
+  id         String  @id @default(uuid())
+  name       String
+  surname    String
+  email      String  @unique
+  password   String?
+  phone      String
+  identityNo String  @unique
+
+  // Optional linked profiles
+  lawyer    Lawyer?
+  assistant Assistant?
+  client    Client?
+
+  // Relations
+  tenantUsers TenantUser[]
+  tenantRoles TenantUserRole[]
+  systemRoles SystemUserRole[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+}
+
+//////////////////////////////////////////
+/// TENANTS MODULE
+//////////////////////////////////////////
 model Tenant {
   id   String @id @default(uuid())
   name String
 
   tenantUsers TenantUser[]
   cases       Case[]
-  roles       Role[]
+  roles       TenantRole[]
+  categories  CaseCategory[]
+  courts      Court[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @default(now()) @updatedAt
 }
 
-model User {
-  id         String     @id @default(uuid())
-  name       String
-  surname    String
-  email      String     @unique
-  password   String?
-  phone      String
-  identityNo String     @unique
-  lawyer     Lawyer?
-  assistant  Assistant?
-  client     Client?
-
-  tenantUsers TenantUser[]
-}
-
 model TenantUser {
-  tenant   Tenant   @relation(fields: [tenantId], references: [id])
+  tenant   Tenant @relation(fields: [tenantId], references: [id])
   tenantId String
-  user     User     @relation(fields: [userId], references: [id])
+  user     User   @relation(fields: [userId], references: [id])
   userId   String
-  role     UserRole
 
   @@id([tenantId, userId])
 }
 
-model Lawyer {
-  id String @id @default(uuid())
+//////////////////////////////////////////
+/// TENANT ROLES & PERMISSIONS
+//////////////////////////////////////////
+model TenantRole {
+  id       String @id @default(uuid())
+  name     String
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  tenantId String
 
+  users       TenantUserRole[]
+  permissions TenantRolePermission[]
+
+  @@unique([tenantId, name])
+}
+
+model TenantUserRole {
+  userId String
+  roleId String
+
+  user User       @relation(fields: [userId], references: [id])
+  role TenantRole @relation(fields: [roleId], references: [id])
+
+  @@id([userId, roleId])
+}
+
+model TenantRolePermission {
+  role         TenantRole @relation(fields: [roleId], references: [id])
+  roleId       String
+  permission   Permission @relation(fields: [permissionId], references: [id])
+  permissionId String
+
+  @@unique([roleId, permissionId])
+}
+
+//////////////////////////////////////////
+/// SYSTEM ROLES & PERMISSIONS
+//////////////////////////////////////////
+model SystemRole {
+  id          String                 @id @default(uuid())
+  name        String                 @unique
+  permissions SystemRolePermission[]
+  users       SystemUserRole[]
+}
+
+model SystemUserRole {
+  userId String
+  roleId String
+
+  user User       @relation(fields: [userId], references: [id])
+  role SystemRole @relation(fields: [roleId], references: [id])
+
+  @@id([userId, roleId])
+}
+
+model SystemRolePermission {
+  role         SystemRole @relation(fields: [roleId], references: [id])
+  roleId       String
+  permission   Permission @relation(fields: [permissionId], references: [id])
+  permissionId String
+
+  @@unique([roleId, permissionId])
+}
+
+model Permission {
+  id                    String                 @id @default(uuid())
+  key                   String                 @unique
+  tenantRolePermissions TenantRolePermission[]
+  systemRolePermissions SystemRolePermission[]
+}
+
+//////////////////////////////////////////
+/// PROFILES MODULE
+//////////////////////////////////////////
+model Lawyer {
+  id     String @id @default(uuid())
   user   User   @relation(fields: [userId], references: [id])
   userId String @unique
 
   cases Case[]
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @default(now()) @updatedAt
 }
 
 model Assistant {
-  id String @id @default(uuid())
-
+  id     String @id @default(uuid())
   user   User   @relation(fields: [userId], references: [id])
   userId String @unique
 
   caseAssignments CaseAssistant[]
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @default(now()) @updatedAt
 }
 
 model Client {
-  id String @id @default(uuid())
-
-  cases Case[]
-
+  id     String @id @default(uuid())
   user   User   @relation(fields: [userId], references: [id])
   userId String @unique
 
+  cases Case[]
+}
+
+//////////////////////////////////////////
+/// CASES MODULE
+//////////////////////////////////////////
+model Court {
+  id        String   @id @default(uuid())
+  name      String
+  city      String?
+  type      String?
+  tenant    Tenant   @relation(fields: [tenantId], references: [id])
+  tenantId  String
+  cases     Case[]
   createdAt DateTime @default(now())
-  updatedAt DateTime @default(now()) @updatedAt
+}
+
+model Defendant {
+  id         String  @id @default(uuid())
+  name       String
+  identityNo String?
+  address    String?
+  cases      Case[]
+
+  createdAt DateTime @default(now())
+}
+
+model CaseCategory {
+  id       String @id @default(uuid())
+  name     String
+  tenant   Tenant @relation(fields: [tenantId], references: [id])
+  tenantId String
+  cases    Case[]
+
+  createdAt DateTime @default(now())
+
+  @@index([tenantId])
 }
 
 model Case {
-  id          String  @id @default(uuid())
+  id          String       @id @default(uuid())
   title       String
   description String?
-
-  files File[]
+  status      CaseStatus   @default(OPEN)
+  category    CaseCategory @relation(fields: [categoryId], references: [id])
+  categoryId  String
+  caseNumber  String       @unique
+  defendant   Defendant?   @relation(fields: [defendantId], references: [id])
+  defendantId String?
 
   tenant   Tenant @relation(fields: [tenantId], references: [id])
   tenantId String
@@ -108,8 +242,17 @@ model Case {
   client   Client @relation(fields: [clientId], references: [id])
   clientId String
 
+  court   Court?  @relation(fields: [courtId], references: [id])
+  courtId String?
+
+  files File[]
+
   createdAt DateTime @default(now())
   updatedAt DateTime @default(now()) @updatedAt
+
+  @@index([tenantId])
+  @@index([clientId])
+  @@index([courtId])
 }
 
 model CaseAssistant {
@@ -124,24 +267,9 @@ model CaseAssistant {
   @@unique([caseId, assistantId])
 }
 
-model Role {
-  id   String @id @default(uuid())
-  name String
-
-  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  tenantId String
-
-  permissions Permission[]
-
-  @@unique([tenantId, name])
-}
-
-model Permission {
-  id    String @id @default(uuid())
-  key   String @unique
-  roles Role[]
-}
-
+//////////////////////////////////////////
+/// FILES MODULE
+//////////////////////////////////////////
 model File {
   id    String @id @default(uuid())
   title String
@@ -152,4 +280,6 @@ model File {
 
   lastUpdated DateTime?
   uploadedAt  DateTime  @default(now())
+
+  @@index([caseId])
 }

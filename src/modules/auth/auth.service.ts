@@ -30,15 +30,33 @@ export class AuthService {
     return this.jwtService.sign(payload);
   }
 
+  async getProfile(user: any) {
+    const dbUser = await this.usersService.getUserByEmail(user.email);
+    if (!dbUser) return null;
+    return {
+      ...dbUser,
+      tenantId: user.tenantId,
+      role: user.role,
+    };
+  }
+
   async selectTenant(user: any, tenantId: string) {
     const dbUser = await this.usersService.getUserByEmail(user.email);
-    const isAvailableTenant = dbUser?.tenantUsers.find(
+    const selectedTenant = dbUser?.tenantUsers.find(
       (tu) => tu.tenantId === tenantId,
     );
-    if (!isAvailableTenant) {
+    if (!selectedTenant) {
       throw new ForbiddenException('Tenant not allowed');
     }
-    const payload = { sub: user.sub, email: user.email, tenantId };
+
+    const userRole = selectedTenant.role;
+
+    const payload = {
+      sub: user.sub,
+      email: user.email,
+      tenantId: tenantId,
+      role: userRole,
+    };
     return this.jwtService.sign(payload);
   }
 }

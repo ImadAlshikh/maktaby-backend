@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from 'src/prisma/prisma.service';
-import { AddMemberDto } from '../dtos/add-member.dto';
-import { Prisma, UserRole } from '@prisma/client';
+import { AddMemberDto } from '../dtos/tenant-membership.add-member.dto';
+import { Prisma } from '@prisma/client';
 
 @Injectable()
 export class TenantMembershipRepository {
@@ -32,5 +32,24 @@ export class TenantMembershipRepository {
         return tenant;
       },
     );
+  }
+
+  getMembersByTenant(tenantId: string) {
+    return this.prismaService.tenantUser.findMany({
+      where: { tenantId },
+      include: {
+        user: {
+          select: {
+            id: true,
+            name: true,
+            surname: true,
+            email: true,
+            phone: true,
+            identityNo: true,
+          },
+        },
+      },
+      orderBy: { user: { name: 'asc' } },
+    });
   }
 }

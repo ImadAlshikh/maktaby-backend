@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { B2Service } from '../b2/b2.service';
 import { FileRepository } from './repositories/file.repository';
-import { UploadFileDto } from './dtos/upload-file.dto';
+import { UploadFileDto } from './dtos/file.upload.dto';
 
 @Injectable()
 export class FilesService {

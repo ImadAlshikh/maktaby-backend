@@ -10,7 +10,7 @@ export type CasePermission =
 
 export type CaseRole = 'VIEWER' | 'EDITOR' | 'LEAD';
 
-export const ROLE_PERMISSIONS: Record<CaseRole, CasePermission[]> = {
+export const CASE_ROLE_PERMISSIONS: Record<CaseRole, CasePermission[]> = {
   VIEWER: [CasePermission.CASES_READ],
   EDITOR: [
     CasePermission.CASES_READ,
