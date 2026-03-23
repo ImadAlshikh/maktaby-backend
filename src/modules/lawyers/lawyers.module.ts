@@ -2,10 +2,12 @@ import { Module } from '@nestjs/common';
 import { LawyersController } from './lawyers.controller';
 import { LawyersService } from './lawyers.service';
 import { LawyerRepository } from './repositories/lawyer.repository';
-import { GlobalPermissionsGuard } from '../auth/guards/global-permissions.guard';
+import { RequiredPermissionsGuard } from '../auth/guards/required-permissions.guard';
+import { RbacModule } from '../rbac/rbac.module';
 
 @Module({
+  imports: [RbacModule],
   controllers: [LawyersController],
-  providers: [LawyersService, LawyerRepository, GlobalPermissionsGuard],
+  providers: [LawyersService, LawyerRepository, RequiredPermissionsGuard],
 })
 export class LawyersModule {}

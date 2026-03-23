@@ -7,27 +7,8 @@ export class ClientRepository {
   constructor(private readonly prismaService: PrismaService) {}
 
   async create(data: CreateClientDto, tenantId: string) {
-    const userData = data.user;
-
     return this.prismaService.client.create({
-      data: {
-        user: {
-          create: {
-            ...userData,
-            tenantUsers: {
-              create: {
-                tenantId,
-                role: 'CLIENT',
-              },
-            },
-          },
-        },
-      },
-      include: {
-        user: {
-          include: { tenantUsers: true },
-        },
-      },
+      data: { ...data, tenantId },
     });
   }
 
@@ -35,13 +16,15 @@ export class ClientRepository {
     return this.prismaService.client.findUnique({
       where: { id },
       include: {
-        user: {
-          include: {
-            tenantUsers: tenantId ? { where: { tenantId } } : true,
-          },
-        },
         cases: {
-          select: { id: true, title: true, caseNumber: true, status: true, category: true, createdAt: true },
+          select: {
+            id: true,
+            title: true,
+            caseNumber: true,
+            status: true,
+            category: true,
+            createdAt: true,
+          },
         },
       },
     });
@@ -49,20 +32,13 @@ export class ClientRepository {
 
   async getByTenant(tenantId: string) {
     return this.prismaService.client.findMany({
-      where: { user: { tenantUsers: { some: { tenantId } } } },
-      include: {
-        user: { include: { tenantUsers: { where: { tenantId } } } },
-      },
+      where: { tenantId },
     });
   }
 
   async getByEmailAndTenant(email: string, tenantId: string) {
-    return this.prismaService.user.findUnique({
-      where: { email },
-      include: {
-        tenantUsers: { where: { tenantId } },
-        client: true,
-      },
+    return this.prismaService.client.findUnique({
+      where: { tenantId_email: { tenantId, email } },
     });
   }
 }

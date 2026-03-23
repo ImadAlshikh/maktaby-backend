@@ -15,14 +15,15 @@ export class UpdateCaseDto {
   status?: CaseStatus;
 
   @IsOptional()
-  @IsEnum(CaseCategory)
-  category?: CaseCategory;
-
-  @IsOptional()
-  @IsString()
-  defendant?: string;
+  @IsUUID()
+  categoryId?: string;
 
   @IsOptional()
   @IsUUID()
   courtId?: string;
+
+  @IsOptional()
+  @IsString()
+  // defendantId?: string;
+  defendant?: string;
 }

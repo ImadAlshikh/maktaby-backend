@@ -31,8 +31,12 @@ export class AuthService {
   }
 
   async getProfile(user: any) {
-    const dbUser = await this.usersService.getUserByEmail(user.email);
-    if (!dbUser) return null;
+    const tenantId = user.tenantId;
+    const dbUser = await this.usersService.getUserByEmailAndTenant(
+      user.email,
+      tenantId,
+    );
+    if (!dbUser || !dbUser.tenantUsers.length) return null;
     return {
       ...dbUser,
       tenantId: user.tenantId,
@@ -41,21 +45,21 @@ export class AuthService {
   }
 
   async selectTenant(user: any, tenantId: string) {
-    const dbUser = await this.usersService.getUserByEmail(user.email);
-    const selectedTenant = dbUser?.tenantUsers.find(
-      (tu) => tu.tenantId === tenantId,
+    const dbUser = await this.usersService.getUserByEmailAndTenant(
+      user.email,
+      tenantId,
     );
+    const selectedTenant = dbUser?.tenantUsers;
+
+
     if (!selectedTenant) {
       throw new ForbiddenException('Tenant not allowed');
     }
-
-    const userRole = selectedTenant.role;
 
     const payload = {
       sub: user.sub,
       email: user.email,
       tenantId: tenantId,
-      role: userRole,
     };
     return this.jwtService.sign(payload);
   }

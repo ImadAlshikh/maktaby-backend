@@ -14,6 +14,7 @@ import { UsersModule } from './modules/users/users.module';
 import { PasswordModule } from './common/security/password.module';
 import { AssistantsModule } from './modules/assistants/assistants.module';
 import { CourtsModule } from './modules/courts/courts.module';
+import { RbacModule } from './modules/rbac/rbac.module';
 
 @Module({
   imports: [
@@ -32,6 +33,7 @@ import { CourtsModule } from './modules/courts/courts.module';
     AuthModule,
     AssistantsModule,
     CourtsModule,
+    RbacModule,
   ],
   controllers: [AppController],
   providers: [AppService],

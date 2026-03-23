@@ -18,20 +18,21 @@ export class CreateCaseDto {
   status?: CaseStatus;
 
   @IsOptional()
-  @IsEnum(CaseCategory)
-  category?: CaseCategory;
+  @IsUUID()
+  categoryId?: string;
 
   @IsOptional()
   @IsString()
-  defendant?: string;
+  defendant: string;
+  // defendantId?: string;
 
   @IsUUID()
   clientId: string;
 
   @IsOptional()
-  @Transform(({ value }) => (value === '' ? undefined : value))
+  @Transform(({ value }) => (value === '' ? null : value))
   @IsUUID()
-  courtId?: string;
+  courtId?: string | null;
 
   @IsOptional()
   @IsArray()

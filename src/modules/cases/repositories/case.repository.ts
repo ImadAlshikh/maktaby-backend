@@ -2,21 +2,9 @@ import { Injectable } from '@nestjs/common';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { CreateCaseDto } from '../dtos/case.create.dto';
 import { UpdateCaseDto } from '../dtos/case.update.dto';
-import { AssignmentRole, UserRole } from '@prisma/client';
+
 const CASE_INCLUDE = {
-  client: {
-    include: {
-      user: {
-        select: {
-          id: true,
-          name: true,
-          surname: true,
-          email: true,
-          phone: true,
-        },
-      },
-    },
-  },
+  client: true,
   lawyers: {
     include: {
       user: { select: { id: true, name: true, surname: true, phone: true } },
@@ -46,7 +34,7 @@ export class CaseRepository {
     return this.prismaService.case.create({
       data: {
         ...rest,
-        
+
         tenantId,
         lawyers: lawyerIds?.length
           ? { connect: lawyerIds.map((id) => ({ id })) }
@@ -56,41 +44,54 @@ export class CaseRepository {
     });
   }
 
-  getByTenant(tenantId: string, userId?: string, role?: UserRole) {
-    const where: any = { tenantId };
-
-    if (role === UserRole.LAWYER && userId) {
-      where.lawyers = { some: { userId } };
-    } else if (role === UserRole.ASSISTANT && userId) {
-      where.assistantAssignments = { some: { assistant: { userId } } };
-    }
-
+  getByTenant(tenantId: string, userId?: string) {
     return this.prismaService.case.findMany({
-      where,
+      where: {
+        tenantId,
+        OR: [
+          { lawyers: { some: { userId } } },
+          { assistantAssignments: { some: { assistant: { userId } } } },
+        ],
+      },
       include: CASE_INCLUDE,
     });
   }
 
-  findById(id: string, tenantId?: string, userId?: string, role?: UserRole) {
-    const where: any = { id };
-    if (tenantId) where.tenantId = tenantId;
-
-    if (role === UserRole.LAWYER && userId) {
-      where.lawyers = { some: { userId } };
-    } else if (role === UserRole.ASSISTANT && userId) {
-      where.assistantAssignments = { some: { assistant: { userId } } };
-    }
-
+  findById(id: string, tenantId?: string, userId?: string) {
     return this.prismaService.case.findFirst({
-      where,
+      where: {
+        id,
+        tenantId,
+        OR: [
+          { lawyers: { some: { userId } } },
+          { assistantAssignments: { some: { assistant: { userId } } } },
+        ],
+      },
       include: CASE_INCLUDE,
     });
   }
 
   update(id: string, data: UpdateCaseDto) {
+    const { categoryId, courtId, defendant, ...rest } = data;
     return this.prismaService.case.update({
       where: { id },
-      data,
+      data: {
+        ...rest,
+        category: {
+          ...(categoryId
+            ? { connect: { id: categoryId } }
+            : { disconnect: true }),
+        },
+        court: {
+          ...(courtId ? { connect: { id: courtId } } : { disconnect: true }),
+        },
+        defendant: defendant,
+        // {
+        //   ...(defendantId
+        //     ? { connect: { id: defendantId } }
+        //     : { disconnect: true }),
+        // },
+      },
       include: CASE_INCLUDE,
     });
   }
@@ -115,15 +116,11 @@ export class CaseRepository {
     });
   }
 
-  async addAssistant(
-    caseId: string,
-    assistantId: string,
-    role: AssignmentRole,
-  ) {
+  async addAssistant(caseId: string, assistantId: string) {
     return this.prismaService.caseAssistant.upsert({
       where: { caseId_assistantId: { caseId, assistantId } },
-      update: { role },
-      create: { caseId, assistantId, role },
+      update: {},
+      create: { caseId, assistantId },
     });
   }
 

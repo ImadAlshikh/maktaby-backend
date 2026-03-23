@@ -7,22 +7,25 @@ import { LocalAuthStrategy } from './strategies/local-auth.strategy';
 import { JwtModule } from '@nestjs/jwt';
 import { JwtAuthStrategy } from './strategies/jwt-auth.strategy';
 import { ConfigModule, ConfigService } from '@nestjs/config';
-import { GlobalPermissionsGuard } from './guards/global-permissions.guard';
+import { RequiredPermissionsGuard } from './guards/required-permissions.guard';
 import { CasePermissionsGuard } from './guards/case-permissions.guard';
 import { PrismaModule } from '../../prisma/prisma.module';
+import { RbacModule } from '../rbac/rbac.module';
+
 @Module({
   controllers: [AuthController],
   providers: [
     AuthService,
     LocalAuthStrategy,
     JwtAuthStrategy,
-    GlobalPermissionsGuard,
+    RequiredPermissionsGuard,
     CasePermissionsGuard,
   ],
   imports: [
     UsersModule,
     PasswordModule,
     PrismaModule,
+    RbacModule,
     JwtModule.registerAsync({
       imports: [ConfigModule],
       inject: [ConfigService],

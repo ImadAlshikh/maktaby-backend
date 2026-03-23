@@ -1,8 +1,11 @@
-import { IsOptional, IsString } from 'class-validator';
+import { IsOptional, IsString, IsUUID } from 'class-validator';
 
 export class CreateCourtDto {
   @IsString()
   name: string;
+
+  @IsUUID()
+  tenantId: string;
 
   @IsOptional()
   @IsString()

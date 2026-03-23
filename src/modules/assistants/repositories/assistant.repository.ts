@@ -8,20 +8,29 @@ export class AssistantRepository {
 
   async create(data: CreateAssistantDto, tenantId: string) {
     const userData = data.user;
-    return this.prismaService.assistant.create({
-      data: {
-        user: {
-          create: {
-            ...userData,
-            tenantUsers: {
-              create: { tenantId, role: 'ASSISTANT' },
+    const { roleId, ...user } = userData;
+
+    return this.prismaService.$transaction(async (tx) => {
+      const assistant = await tx.assistant.create({
+        data: {
+          user: {
+            connectOrCreate: {
+              where: { email: user.email },
+              create: { ...userData },
             },
           },
         },
-      },
-      include: {
-        user: { include: { tenantUsers: true } },
-      },
+      });
+
+      const tenantUser = await tx.tenantUser.create({
+        data: { userId: assistant.userId, tenantId: tenantId },
+      });
+
+      const tenantUserRole = await tx.tenantUserRole.create({
+        data: { tenantId: tenantId, userId: assistant.userId, roleId: roleId },
+      });
+
+      return assistant;
     });
   }
 
@@ -41,7 +50,15 @@ export class AssistantRepository {
         user: { include: { tenantUsers: true } },
         caseAssignments: {
           include: {
-            case: { select: { id: true, title: true, caseNumber: true, status: true, category: true } },
+            case: {
+              select: {
+                id: true,
+                title: true,
+                caseNumber: true,
+                status: true,
+                category: true,
+              },
+            },
           },
         },
       },

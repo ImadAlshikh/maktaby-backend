@@ -13,19 +13,52 @@ export class TenantMembershipRepository {
         const tenant = await tx.tenant.create({
           data: { name: data.tenant.name },
         });
-        const lawyer = await tx.lawyer.create({
+
+        const adminRole = await tx.tenantRole.create({
           data: {
-            user: {
-              create: {
-                ...data.user,
-                tenantUsers: {
-                  create: {
-                    role: 'ADMIN',
-                    tenantId: tenant.id,
-                  },
-                },
-              },
+            name: 'ADMIN',
+            tenantId: tenant.id,
+          },
+        });
+
+        const user = await tx.user.upsert({
+          where: { email: data.user.email },
+          update: {
+            ...data.user,
+          },
+          create: {
+            ...data.user,
+          },
+        });
+
+        const lawyer = await tx.lawyer.upsert({
+          where: { userId: user.id },
+          update: {},
+          create: {
+            userId: user.id,
+          },
+        });
+
+        const tenantUser = await tx.tenantUser.upsert({
+          where: {
+            tenantId_userId: {
+              tenantId: tenant.id,
+              userId: lawyer.userId,
             },
+          },
+          update: { isOwner: true },
+          create: {
+            tenantId: tenant.id,
+            userId: lawyer.userId,
+            isOwner: true,
+          },
+        });
+
+        const tenantUserRole = await tx.tenantUserRole.create({
+          data: {
+            tenantId: tenant.id,
+            userId: lawyer.userId,
+            roleId: adminRole.id,
           },
         });
 

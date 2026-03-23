@@ -1,12 +1,15 @@
 import { Type } from 'class-transformer';
-import { IsOptional, IsString, IsUUID, ValidateNested } from 'class-validator';
-import {
-  CreateUserDto,
-  CreateUserWithoutTenantDto,
-} from 'src/modules/users/dtos/user.create.dto';
+import { IsOptional, IsString } from 'class-validator';
 
 export class CreateClientDto {
-  @ValidateNested()
-  @Type(() => CreateUserWithoutTenantDto)
-  user: CreateUserWithoutTenantDto;
+  @IsString()
+  name: string;
+  // @IsString()       // becuase should i drop the db
+  // surname: string;
+  @IsString()
+  email: string;
+  @IsString()
+  phone: string;
+  @IsString()
+  identityNo: string;
 }

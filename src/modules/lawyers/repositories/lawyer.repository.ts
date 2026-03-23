@@ -8,24 +8,29 @@ export class LawyerRepository {
 
   async create(data: CreateLawyerDto, tenantId: string) {
     const userData = data.user;
+    const { roleId, ...user } = userData;
 
-    return this.prismaService.lawyer.create({
-      data: {
-        user: {
-          create: {
-            ...userData,
-            tenantUsers: {
-              create: {
-                tenantId,
-                role: 'LAWYER',
-              },
+    return this.prismaService.$transaction(async (tx) => {
+      const lawyer = await tx.lawyer.create({
+        data: {
+          user: {
+            connectOrCreate: {
+              where: { email: user.email },
+              create: { ...userData },
             },
           },
         },
-      },
-      include: {
-        user: { include: { tenantUsers: true } },
-      },
+      });
+
+      const tenantUser = await tx.tenantUser.create({
+        data: { userId: lawyer.userId, tenantId: tenantId },
+      });
+
+      const tenantUserRole = await tx.tenantUserRole.create({
+        data: { tenantId: tenantId, userId: lawyer.userId, roleId: roleId },
+      });
+
+      return lawyer;
     });
   }
 
@@ -47,8 +52,12 @@ export class LawyerRepository {
         },
         cases: {
           select: {
-            id: true, title: true, caseNumber: true, status: true, category: true,
-            client: { include: { user: { select: { name: true, surname: true } } } },
+            id: true,
+            title: true,
+            caseNumber: true,
+            status: true,
+            category: true,
+            client: true,
           },
         },
       },
@@ -67,7 +76,11 @@ export class LawyerRepository {
 
   getAll(tenantId: string) {
     return this.prismaService.user.findMany({
-      where: { tenantUsers: { every: { tenantId, role: 'LAWYER' } } },
+      where: {
+        tenantUsers: {
+          some: { tenantId, user: { lawyer: { isNot: undefined } } },
+        },
+      },
     });
   }
 }

@@ -1,5 +1,3 @@
-import { UserRole } from '@prisma/client';
-
 export const GlobalPermission = {
   CASE_CREATE: 'case:create',
   CASE_READ: 'case:read',
@@ -15,7 +13,7 @@ export const GlobalPermission = {
 export type GlobalPermission =
   (typeof GlobalPermission)[keyof typeof GlobalPermission];
 
-export const GLOBAL_ROLE_PERMISSIONS: Record<UserRole, GlobalPermission[]> = {
+export const GLOBAL_ROLE_PERMISSIONS: Record<string, GlobalPermission[]> = {
   ADMIN: [
     GlobalPermission.CASE_CREATE,
     GlobalPermission.CASE_READ,

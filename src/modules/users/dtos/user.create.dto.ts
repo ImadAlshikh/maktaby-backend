@@ -8,14 +8,15 @@ export class CreateUserDto {
   @IsString()
   email: string;
   @IsOptional()
-  @IsString()
-  password?: string;
+  password: string;
   @IsString()
   phone: string;
   @IsString()
   identityNo: string;
   @IsUUID()
   tenantId: string;
+  @IsUUID()
+  roleId: string;
 }
 
 export class CreateUserWithoutTenantDto {
@@ -25,9 +26,26 @@ export class CreateUserWithoutTenantDto {
   surname: string;
   @IsString()
   email: string;
-  @IsOptional()
+
   @IsString()
-  password?: string;
+  password: string;
+  @IsString()
+  phone: string;
+  @IsString()
+  identityNo: string;
+  @IsUUID()
+  roleId: string;
+}
+
+export class CreateUserWithoutRoleDto {
+  @IsString()
+  name: string;
+  @IsString()
+  surname: string;
+  @IsString()
+  email: string;
+  @IsString()
+  password: string;
   @IsString()
   phone: string;
   @IsString()

@@ -1,6 +1,24 @@
-import { CaseResponseDto } from '../dtos/case.response.dto';
+import { B2Service } from 'src/modules/b2/b2.service';
+import { CaseResponseDto, FileInCaseResponseDto } from '../dtos/case.response.dto';
 
-export function mapCase(entity: any): CaseResponseDto {
+export async function mapCase(
+  entity: any,
+  b2Service: B2Service,
+): Promise<CaseResponseDto> {
+  const mappedFiles: FileInCaseResponseDto[] = await Promise.all(
+    (entity.files ?? []).map(async (f: any) => ({
+      id: f.id,
+      title: f.title,
+      key: f.key,
+      uploadedAt: f.uploadedAt,
+      url: await b2Service.get(f.key),
+      type: f.mimetype || (f.key?.toLowerCase().endsWith('.txt') ? 'text/plain' : 
+                          f.key?.toLowerCase().endsWith('.md') ? 'text/markdown' :
+                          f.key?.toLowerCase().match(/\.(jpeg|jpg|gif|png|webp)$/i) ? `image/${f.key.split('.').pop()}` : 
+                          'application/octet-stream'),
+    })),
+  );
+
   return {
     id: entity.id,
     title: entity.title,
@@ -14,10 +32,10 @@ export function mapCase(entity: any): CaseResponseDto {
     client: (entity.client
       ? {
           id: entity.client.id,
-          name: entity.client.user?.name,
-          surname: entity.client.user?.surname,
-          email: entity.client.user?.email,
-          phone: entity.client.user?.phone,
+          name: entity.client.name,
+          surname: entity.client.surname,
+          email: entity.client.email,
+          phone: entity.client.phone,
         }
       : undefined) as any,
     lawyers: (entity.lawyers ?? []).map((l: any) => ({
@@ -43,11 +61,6 @@ export function mapCase(entity: any): CaseResponseDto {
           type: entity.court.type,
         }
       : undefined) as any,
-    files: (entity.files ?? []).map((f: any) => ({
-      id: f.id,
-      title: f.title,
-      key: f.key,
-      uploadedAt: f.uploadedAt,
-    })),
+    files: mappedFiles,
   };
 }

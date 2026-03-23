@@ -16,6 +16,7 @@ export class FilesService {
       title: data.title,
       caseId: data.caseId,
       key: key,
+      mimetype: file.mimetype,
     });
   }
 

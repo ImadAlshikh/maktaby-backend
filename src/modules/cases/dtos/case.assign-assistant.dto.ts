@@ -1,10 +1,9 @@
-import { IsEnum, IsUUID } from 'class-validator';
-import { AssignmentRole } from '@prisma/client';
+import { IsEnum, IsString, IsUUID } from 'class-validator';
 
 export class AssignAssistantDto {
   @IsUUID()
   assistantId: string;
 
-  @IsEnum(AssignmentRole)
-  role: AssignmentRole;
+  @IsString()
+  role: string;
 }

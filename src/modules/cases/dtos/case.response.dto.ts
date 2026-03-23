@@ -17,7 +17,7 @@ export class PersonInCaseResponseDto {
 
 export class AssistantAssignmentResponseDto {
   assistant: PersonInCaseResponseDto;
-  role: CaseAssistant['role'];
+  role: any;
 }
 
 export class FileInCaseResponseDto {
@@ -25,6 +25,8 @@ export class FileInCaseResponseDto {
   title: string;
   key: string;
   uploadedAt: Date;
+  url: string;
+  type: string;
 }
 
 export class CaseResponseDto {
