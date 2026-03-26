@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { AddMemberDto } from '../dtos/tenant-membership.add-member.dto';
 import { Prisma } from '@prisma/client';
+import { assignTenantAdminPermissions } from '../utils/assignTenantAdminPermissions';
 
 @Injectable()
 export class TenantMembershipRepository {
@@ -61,6 +62,11 @@ export class TenantMembershipRepository {
             roleId: adminRole.id,
           },
         });
+
+        const assignPermissions = await assignTenantAdminPermissions(
+          tx,
+          adminRole.id,
+        );
 
         return tenant;
       },

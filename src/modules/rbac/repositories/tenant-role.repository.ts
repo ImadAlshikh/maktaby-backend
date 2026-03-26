@@ -26,6 +26,20 @@ export class TenantRoleRepository {
   getAllByTenant(tenantId: string) {
     return this.prismaService.tenantRole.findMany({
       where: { tenantId },
+      include: {
+        permissions: { include: { permission: true } },
+        _count: { select: { users: true } },
+      },
+    });
+  }
+
+  getById(id: string) {
+    return this.prismaService.tenantRole.findUnique({
+      where: { id },
+      include: {
+        permissions: { include: { permission: true } },
+        _count: { select: { users: true } },
+      },
     });
   }
 

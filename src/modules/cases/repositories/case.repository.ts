@@ -5,20 +5,9 @@ import { UpdateCaseDto } from '../dtos/case.update.dto';
 
 const CASE_INCLUDE = {
   client: true,
-  lawyers: {
+  assignments: {
     include: {
       user: { select: { id: true, name: true, surname: true, phone: true } },
-    },
-  },
-  assistantAssignments: {
-    include: {
-      assistant: {
-        include: {
-          user: {
-            select: { id: true, name: true, surname: true, phone: true },
-          },
-        },
-      },
     },
   },
   court: true,
@@ -34,10 +23,14 @@ export class CaseRepository {
     return this.prismaService.case.create({
       data: {
         ...rest,
-
         tenantId,
-        lawyers: lawyerIds?.length
-          ? { connect: lawyerIds.map((id) => ({ id })) }
+        assignments: lawyerIds?.length
+          ? {
+              create: lawyerIds.map((lawyerId) => ({
+                userId: lawyerId, // The lawyerId is actually the Lawyer.userId after fetching
+                role: 'LAWYER',
+              })),
+            }
           : undefined,
       },
       include: CASE_INCLUDE,
@@ -48,10 +41,7 @@ export class CaseRepository {
     return this.prismaService.case.findMany({
       where: {
         tenantId,
-        OR: [
-          { lawyers: { some: { userId } } },
-          { assistantAssignments: { some: { assistant: { userId } } } },
-        ],
+        ...(userId && { assignments: { some: { userId } } }),
       },
       include: CASE_INCLUDE,
     });
@@ -62,10 +52,7 @@ export class CaseRepository {
       where: {
         id,
         tenantId,
-        OR: [
-          { lawyers: { some: { userId } } },
-          { assistantAssignments: { some: { assistant: { userId } } } },
-        ],
+        ...(userId && { assignments: { some: { userId } } }),
       },
       include: CASE_INCLUDE,
     });
@@ -86,11 +73,6 @@ export class CaseRepository {
           ...(courtId ? { connect: { id: courtId } } : { disconnect: true }),
         },
         defendant: defendant,
-        // {
-        //   ...(defendantId
-        //     ? { connect: { id: defendantId } }
-        //     : { disconnect: true }),
-        // },
       },
       include: CASE_INCLUDE,
     });
@@ -100,33 +82,63 @@ export class CaseRepository {
     return this.prismaService.case.delete({ where: { id } });
   }
 
-  addLawyer(caseId: string, lawyerId: string) {
-    return this.prismaService.case.update({
+  // Unified assignment methods
+  addAssignment(caseId: string, userId: string, role: string) {
+    return this.prismaService.caseAssignment.upsert({
+      where: { caseId_userId: { caseId, userId } },
+      update: { role },
+      create: { caseId, userId, role },
+    });
+  }
+
+  removeAssignment(caseId: string, userId: string) {
+    return this.prismaService.caseAssignment.delete({
+      where: { caseId_userId: { caseId, userId } },
+    });
+  }
+
+  // Legacy method names for backward compatibility
+  async addLawyer(caseId: string, userId: string) {
+    await this.prismaService.caseAssignment.upsert({
+      where: { caseId_userId: { caseId, userId } },
+      update: { role: 'LAWYER' },
+      create: { caseId, userId, role: 'LAWYER' },
+    });
+    return this.prismaService.case.findUnique({
       where: { id: caseId },
-      data: { lawyers: { connect: { id: lawyerId } } },
       include: CASE_INCLUDE,
     });
   }
 
-  removeLawyer(caseId: string, lawyerId: string) {
-    return this.prismaService.case.update({
+  async removeLawyer(caseId: string, userId: string) {
+    await this.prismaService.caseAssignment.delete({
+      where: { caseId_userId: { caseId, userId } },
+    });
+    return this.prismaService.case.findUnique({
       where: { id: caseId },
-      data: { lawyers: { disconnect: { id: lawyerId } } },
       include: CASE_INCLUDE,
     });
   }
 
-  async addAssistant(caseId: string, assistantId: string) {
-    return this.prismaService.caseAssistant.upsert({
-      where: { caseId_assistantId: { caseId, assistantId } },
-      update: {},
-      create: { caseId, assistantId },
+  async addAssistant(caseId: string, userId: string, role: string) {
+    await this.prismaService.caseAssignment.upsert({
+      where: { caseId_userId: { caseId, userId } },
+      update: { role },
+      create: { caseId, userId, role },
+    });
+    return this.prismaService.case.findUnique({
+      where: { id: caseId },
+      include: CASE_INCLUDE,
     });
   }
 
-  removeAssistant(caseId: string, assistantId: string) {
-    return this.prismaService.caseAssistant.delete({
-      where: { caseId_assistantId: { caseId, assistantId } },
+  async removeAssistant(caseId: string, userId: string) {
+    await this.prismaService.caseAssignment.delete({
+      where: { caseId_userId: { caseId, userId } },
+    });
+    return this.prismaService.case.findUnique({
+      where: { id: caseId },
+      include: CASE_INCLUDE,
     });
   }
 }

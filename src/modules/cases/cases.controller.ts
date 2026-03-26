@@ -17,31 +17,32 @@ import { AssignAssistantDto } from './dtos/case.assign-assistant.dto';
 import { TenantJwtAuthGuard } from '../auth/guards/tenant-jwt-auth.guard';
 import { RequiredPermissionsGuard } from '../auth/guards/required-permissions.guard';
 import { RequiredPermissions } from '../auth/decorators/required-permissions.decorator';
-import { GlobalPermission } from '../auth/constants/global-role-permissions';
+import { TenantPermission } from '../auth/constants/tenant-permission.constants';
 
 @UseGuards(TenantJwtAuthGuard, RequiredPermissionsGuard)
 @Controller('cases')
 export class CasesController {
   constructor(private readonly casesService: CasesService) {}
 
-  // @RequiredPermissions(GlobalPermission.CASE_CREATE)
+  @RequiredPermissions(TenantPermission.CASE.CREATE)
   @Post()
   create(@Body() data: CreateCaseDto, @Req() req: any) {
     return this.casesService.create(data, req.user.tenantId);
   }
 
+  @RequiredPermissions(TenantPermission.CASE.READ)
   @Get()
   getAll(@Req() req: any) {
     return this.casesService.getByTenant(req.user.tenantId, req.user);
   }
 
-  // @RequiredPermissions(GlobalPermission.CASE_READ)
+  @RequiredPermissions(TenantPermission.CASE.READ)
   @Get(':id')
   findById(@Param('id') id: string, @Req() req: any) {
     return this.casesService.findById(id, req.user);
   }
 
-  @RequiredPermissions(GlobalPermission.CASE_UPDATE)
+  @RequiredPermissions(TenantPermission.CASE.UPDATE)
   @Patch(':id')
   update(
     @Param('id') id: string,
@@ -51,13 +52,14 @@ export class CasesController {
     return this.casesService.update(id, data, req.user);
   }
 
-  @RequiredPermissions(GlobalPermission.CASE_DELETE)
+  @RequiredPermissions(TenantPermission.CASE.DELETE)
   @Delete(':id')
   delete(@Param('id') id: string, @Req() req: any) {
     return this.casesService.delete(id, req.user);
   }
 
-  @RequiredPermissions(GlobalPermission.CASE_UPDATE)
+  // not change to assignment permisssions
+  @RequiredPermissions(TenantPermission.CASE.UPDATE)
   @Post(':id/lawyers')
   addLawyer(
     @Param('id') id: string,
@@ -67,7 +69,7 @@ export class CasesController {
     return this.casesService.addLawyer(id, dto, req.user);
   }
 
-  @RequiredPermissions(GlobalPermission.CASE_UPDATE)
+  @RequiredPermissions(TenantPermission.CASE.UPDATE)
   @Delete(':id/lawyers/:lawyerId')
   removeLawyer(
     @Param('id') id: string,
@@ -77,7 +79,7 @@ export class CasesController {
     return this.casesService.removeLawyer(id, lawyerId, req.user);
   }
 
-  @RequiredPermissions(GlobalPermission.CASE_UPDATE)
+  @RequiredPermissions(TenantPermission.CASE.UPDATE)
   @Post(':id/assistants')
   addAssistant(
     @Param('id') id: string,
@@ -87,7 +89,7 @@ export class CasesController {
     return this.casesService.addAssistant(id, dto, req.user);
   }
 
-  @RequiredPermissions(GlobalPermission.CASE_UPDATE)
+  @RequiredPermissions(TenantPermission.CASE.UPDATE)
   @Delete(':id/assistants/:assistantId')
   removeAssistant(
     @Param('id') id: string,

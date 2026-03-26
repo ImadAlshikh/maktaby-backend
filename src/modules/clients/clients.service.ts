@@ -17,4 +17,8 @@ export class ClientsService {
   getByTenant(id: string) {
     return this.clientRepo.getByTenant(id);
   }
+
+  update(id: string, data: any) {
+    return this.clientRepo.update(id, data);
+  }
 }

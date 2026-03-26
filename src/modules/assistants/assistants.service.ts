@@ -17,4 +17,8 @@ export class AssistantsService {
   getById(id: string) {
     return this.assistantRepo.getById(id);
   }
+
+  update(id: string, data: any) {
+    return this.assistantRepo.update(id, data);
+  }
 }

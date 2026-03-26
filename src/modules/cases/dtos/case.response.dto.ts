@@ -1,4 +1,4 @@
-import { CaseAssistant, CaseCategory, CaseStatus } from '@prisma/client';
+import { CaseCategory, CaseStatus } from '@prisma/client';
 
 export class CourtInCaseResponseDto {
   id: string;
@@ -15,9 +15,8 @@ export class PersonInCaseResponseDto {
   email?: string;
 }
 
-export class AssistantAssignmentResponseDto {
-  assistant: PersonInCaseResponseDto;
-  role: any;
+export class AssistantAssignmentResponseDto extends PersonInCaseResponseDto {
+  role: string;
 }
 
 export class FileInCaseResponseDto {

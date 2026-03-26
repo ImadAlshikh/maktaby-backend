@@ -7,6 +7,6 @@ import {
 
 export class CreateLawyerDto {
   @ValidateNested()
-  @Type(() => CreateUserDto)
-  user: CreateUserDto;
+  @Type(() => CreateUserWithoutTenantDto)
+  user: CreateUserWithoutTenantDto;
 }

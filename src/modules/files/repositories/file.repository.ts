@@ -12,7 +12,11 @@ export class FileRepository {
     });
   }
 
-  getByCase(id:string) {
+  getByCase(id: string) {
     return this.prismaService.file.findMany({ where: { caseId: id } });
+  }
+
+  delete(key: string) {
+    return this.prismaService.file.delete({ where: { key } });
   }
 }

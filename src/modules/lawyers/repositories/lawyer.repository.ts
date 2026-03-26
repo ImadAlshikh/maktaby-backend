@@ -16,7 +16,7 @@ export class LawyerRepository {
           user: {
             connectOrCreate: {
               where: { email: user.email },
-              create: { ...userData },
+              create: { ...user },
             },
           },
         },
@@ -46,18 +46,18 @@ export class LawyerRepository {
       where: { id },
       include: {
         user: {
-          include: tenantId
-            ? { tenantUsers: { where: { tenantId } } }
-            : { tenantUsers: true },
-        },
-        cases: {
-          select: {
-            id: true,
-            title: true,
-            caseNumber: true,
-            status: true,
-            category: true,
-            client: true,
+          include: {
+            tenantUsers: tenantId ? { where: { tenantId } } : true,
+            caseAssignments: {
+              include: {
+                case: {
+                  include: {
+                    category: true,
+                    client: true,
+                  },
+                },
+              },
+            },
           },
         },
       },
@@ -81,6 +81,18 @@ export class LawyerRepository {
           some: { tenantId, user: { lawyer: { isNot: undefined } } },
         },
       },
+    });
+  }
+  async update(id: string, data: any) {
+    const lawyer = await this.prismaService.lawyer.findUnique({
+      where: { id },
+    });
+
+    if (!lawyer) return null;
+
+    return this.prismaService.user.update({
+      where: { id: lawyer.userId },
+      data: data,
     });
   }
 }

@@ -1,9 +1,17 @@
 import { Injectable } from '@nestjs/common';
+import { PermissionType } from '@prisma/client';
 import { PrismaService } from 'src/prisma/prisma.service';
 
 @Injectable()
 export class PermissionRepository {
   constructor(private readonly prismaService: PrismaService) {}
+
+  findByType(type: PermissionType) {
+    return this.prismaService.permission.findMany({
+      where: { type: type },
+      orderBy: { key: 'asc' },
+    });
+  }
 
   create(key: string) {
     return this.prismaService.permission.create({

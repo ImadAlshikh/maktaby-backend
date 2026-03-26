@@ -1,5 +1,8 @@
 import { B2Service } from 'src/modules/b2/b2.service';
-import { CaseResponseDto, FileInCaseResponseDto } from '../dtos/case.response.dto';
+import {
+  CaseResponseDto,
+  FileInCaseResponseDto,
+} from '../dtos/case.response.dto';
 
 export async function mapCase(
   entity: any,
@@ -12,12 +15,40 @@ export async function mapCase(
       key: f.key,
       uploadedAt: f.uploadedAt,
       url: await b2Service.get(f.key),
-      type: f.mimetype || (f.key?.toLowerCase().endsWith('.txt') ? 'text/plain' : 
-                          f.key?.toLowerCase().endsWith('.md') ? 'text/markdown' :
-                          f.key?.toLowerCase().match(/\.(jpeg|jpg|gif|png|webp)$/i) ? `image/${f.key.split('.').pop()}` : 
-                          'application/octet-stream'),
+      type:
+        f.mimetype ||
+        (f.key?.toLowerCase().endsWith('.txt')
+          ? 'text/plain'
+          : f.key?.toLowerCase().endsWith('.md')
+            ? 'text/markdown'
+            : f.key?.toLowerCase().match(/\.(jpeg|jpg|gif|png|webp)$/i)
+              ? `image/${f.key.split('.').pop()}`
+              : 'application/octet-stream'),
     })),
   );
+
+  // Separate assignments by role
+  const assignments = entity.assignments ?? [];
+  const lawyers = assignments
+    .filter((a: any) => a.role === 'LAWYER')
+    .map((a: any) => ({
+      id: a.userId,
+      name: a.user?.name,
+      surname: a.user?.surname,
+      phone: a.user?.phone,
+      email: a.user?.email,
+    }));
+
+  const assistants = assignments
+    .filter((a: any) => a.role !== 'LAWYER')
+    .map((a: any) => ({
+      id: a.userId,
+      name: a.user?.name,
+      surname: a.user?.surname,
+      phone: a.user?.phone,
+      email: a.user?.email,
+      role: a.role,
+    }));
 
   return {
     id: entity.id,
@@ -38,21 +69,8 @@ export async function mapCase(
           phone: entity.client.phone,
         }
       : undefined) as any,
-    lawyers: (entity.lawyers ?? []).map((l: any) => ({
-      id: l.id,
-      name: l.user?.name,
-      surname: l.user?.surname,
-      phone: l.user?.phone,
-    })),
-    assistants: (entity.assistantAssignments ?? []).map((a: any) => ({
-      role: a.role,
-      assistant: {
-        id: a.assistant?.id,
-        name: a.assistant?.user?.name,
-        surname: a.assistant?.user?.surname,
-        phone: a.assistant?.user?.phone,
-      },
-    })),
+    lawyers,
+    assistants,
     court: (entity.court
       ? {
           id: entity.court.id,

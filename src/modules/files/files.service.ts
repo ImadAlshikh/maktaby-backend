@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { ForbiddenException, Injectable } from '@nestjs/common';
 import { B2Service } from '../b2/b2.service';
 import { FileRepository } from './repositories/file.repository';
 import { UploadFileDto } from './dtos/file.upload.dto';
@@ -24,8 +24,10 @@ export class FilesService {
     return this.b2Service.get(key);
   }
 
-  delete(key: string) {
-    return this.b2Service.delete(key);
+  async delete(key: string) {
+    const file = await this.fileRepo.delete(key);
+    if (!file.key) throw new ForbiddenException('Failed to delete file');
+    return this.b2Service.delete(file.key);
   }
 
   getByCase(id: string) {

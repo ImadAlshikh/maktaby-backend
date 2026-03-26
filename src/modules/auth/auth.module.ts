@@ -8,7 +8,7 @@ import { JwtModule } from '@nestjs/jwt';
 import { JwtAuthStrategy } from './strategies/jwt-auth.strategy';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { RequiredPermissionsGuard } from './guards/required-permissions.guard';
-import { CasePermissionsGuard } from './guards/case-permissions.guard';
+// import { CasePermissionsGuard } from './guards/case-permissions.guard';
 import { PrismaModule } from '../../prisma/prisma.module';
 import { RbacModule } from '../rbac/rbac.module';
 
@@ -19,7 +19,7 @@ import { RbacModule } from '../rbac/rbac.module';
     LocalAuthStrategy,
     JwtAuthStrategy,
     RequiredPermissionsGuard,
-    CasePermissionsGuard,
+    // CasePermissionsGuard,
   ],
   imports: [
     UsersModule,

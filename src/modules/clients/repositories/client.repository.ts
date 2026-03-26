@@ -41,4 +41,11 @@ export class ClientRepository {
       where: { tenantId_email: { tenantId, email } },
     });
   }
+
+  async update(id: string, data: any) {
+    return this.prismaService.client.update({
+      where: { id },
+      data: data,
+    });
+  }
 }

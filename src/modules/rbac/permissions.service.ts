@@ -1,9 +1,14 @@
 import { Injectable } from '@nestjs/common';
+import { PermissionType } from '@prisma/client';
 import { PermissionRepository } from './repositories/permission.repository';
 
 @Injectable()
 export class PermissionsService {
   constructor(private readonly permissionRepo: PermissionRepository) {}
+
+  getByType(type: PermissionType) {
+    return this.permissionRepo.findByType(type);
+  }
 
   create(key: string) {
     return this.permissionRepo.create(key);
@@ -21,7 +26,7 @@ export class PermissionsService {
     );
   }
 
-  delete(id:string){
-    return this.permissionRepo.delete(id)
+  delete(id: string) {
+    return this.permissionRepo.delete(id);
   }
 }

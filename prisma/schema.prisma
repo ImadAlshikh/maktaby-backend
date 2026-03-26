@@ -54,8 +54,9 @@ model User {
   assistant Assistant?
 
   // Relations
-  tenantUsers TenantUser[]
-  systemRoles SystemUserRole[]
+  tenantUsers     TenantUser[]
+  systemRoles     SystemUserRole[]
+  caseAssignments CaseAssignment[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @default(now()) @updatedAt
@@ -94,11 +95,11 @@ model TenantUser {
 /// TENANT ROLES & PERMISSIONS
 //////////////////////////////////////////
 model TenantRole {
-  id       String @id @default(uuid())
-  name     String
-  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  tenantId String
-
+  id          String                 @id @default(uuid())
+  name        String
+  tenant      Tenant                 @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  tenantId    String
+  isProtected Boolean                @default(false)
   users       TenantUserRole[]
   permissions TenantRolePermission[]
 
@@ -110,9 +111,9 @@ model TenantUserRole {
   roleId   String
   tenantId String
 
-  tenantUser TenantUser @relation(fields: [tenantId, userId], references: [tenantId, userId])
+  tenantUser TenantUser @relation(fields: [tenantId, userId], references: [tenantId, userId], onDelete: Cascade)
 
-  role TenantRole @relation(fields: [roleId], references: [id])
+  role TenantRole @relation(fields: [roleId], references: [id], onDelete: Cascade)
 
   @@id([tenantId, userId, roleId])
 }
@@ -120,7 +121,7 @@ model TenantUserRole {
 model TenantRolePermission {
   role         TenantRole @relation(fields: [roleId], references: [id])
   roleId       String
-  permission   Permission @relation(fields: [permissionId], references: [id])
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade, onUpdate: Cascade)
   permissionId String
 
   @@unique([roleId, permissionId])
@@ -156,10 +157,17 @@ model SystemRolePermission {
 }
 
 model Permission {
-  id                    String                 @id @default(uuid())
-  key                   String                 @unique
+  id   String         @id @default(uuid())
+  key  String         @unique
+  type PermissionType @default(TENANT)
+
   tenantRolePermissions TenantRolePermission[]
   systemRolePermissions SystemRolePermission[]
+}
+
+enum PermissionType {
+  TENANT
+  SYSTEM
 }
 
 //////////////////////////////////////////
@@ -169,16 +177,12 @@ model Lawyer {
   id     String @id @default(uuid())
   user   User   @relation(fields: [userId], references: [id])
   userId String @unique
-
-  cases Case[]
 }
 
 model Assistant {
   id     String @id @default(uuid())
   user   User   @relation(fields: [userId], references: [id])
   userId String @unique
-
-  caseAssignments CaseAssistant[]
 }
 
 model Client {
@@ -248,8 +252,7 @@ model Case {
   tenant   Tenant @relation(fields: [tenantId], references: [id])
   tenantId String
 
-  lawyers              Lawyer[]
-  assistantAssignments CaseAssistant[]
+  assignments CaseAssignment[]
 
   client   Client @relation(fields: [clientId], references: [id])
   clientId String
@@ -267,14 +270,15 @@ model Case {
   @@index([courtId])
 }
 
-model CaseAssistant {
-  case   Case   @relation(fields: [caseId], references: [id], onDelete: Cascade)
+model CaseAssignment {
   caseId String
+  userId String
+  role   String // 'LAWYER' | 'ASSISTANT'
 
-  assistant   Assistant @relation(fields: [assistantId], references: [id], onDelete: Cascade)
-  assistantId String
+  case Case @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@unique([caseId, assistantId])
+  @@id([caseId, userId])
 }
 
 //////////////////////////////////////////

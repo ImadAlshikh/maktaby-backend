@@ -47,21 +47,38 @@ export class AssistantRepository {
     return this.prismaService.assistant.findUnique({
       where: { id },
       include: {
-        user: { include: { tenantUsers: true } },
-        caseAssignments: {
+        user: {
           include: {
-            case: {
-              select: {
-                id: true,
-                title: true,
-                caseNumber: true,
-                status: true,
-                category: true,
+            tenantUsers: true,
+            caseAssignments: {
+              include: {
+                case: {
+                  select: {
+                    id: true,
+                    title: true,
+                    caseNumber: true,
+                    status: true,
+                    category: true,
+                  },
+                },
               },
             },
           },
         },
       },
+    });
+  }
+
+  async update(id: string, data: any) {
+    const assistant = await this.prismaService.assistant.findUnique({
+      where: { id },
+    });
+
+    if (!assistant) return null;
+
+    return this.prismaService.user.update({
+      where: { id: assistant.userId },
+      data: data,
     });
   }
 }

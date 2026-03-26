@@ -13,8 +13,16 @@ export class TenantRolesService {
     return this.roleRepo.assignPermission(permissionId, roleId);
   }
 
+  removePermission(permissionId: string, roleId: string) {
+    return this.roleRepo.removePermission(permissionId, roleId);
+  }
+
   getAll(tenantId: string) {
     return this.roleRepo.getAllByTenant(tenantId);
+  }
+
+  getById(id: string) {
+    return this.roleRepo.getById(id);
   }
 
   delete(id: string) {

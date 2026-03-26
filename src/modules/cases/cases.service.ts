@@ -1,4 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+import { PrismaService } from 'src/prisma/prisma.service';
 import { CaseRepository } from './repositories/case.repository';
 import { CreateCaseDto } from './dtos/case.create.dto';
 import { UpdateCaseDto } from './dtos/case.update.dto';
@@ -12,10 +13,23 @@ export class CasesService {
   constructor(
     private readonly caseRepository: CaseRepository,
     private readonly b2Service: B2Service,
+    private readonly prismaService: PrismaService,
   ) {}
 
   async create(data: CreateCaseDto, tenantId: string) {
-    const entity = await this.caseRepository.create(data, tenantId);
+    // Convert lawyerIds to userIds by fetching lawyer profiles
+    let userIds: string[] = [];
+    if (data.lawyerIds?.length) {
+      const lawyers = await this.prismaService.lawyer.findMany({
+        where: { id: { in: data.lawyerIds } },
+        select: { userId: true },
+      });
+      userIds = lawyers.map((l) => l.userId);
+    }
+
+    // Create case with assignments
+    const caseData = { ...data, lawyerIds: userIds };
+    const entity = await this.caseRepository.create(caseData, tenantId);
     return mapCase(entity, this.b2Service);
   }
 
@@ -48,25 +62,52 @@ export class CasesService {
 
   async addLawyer(caseId: string, dto: AssignLawyerDto, user?: any) {
     await this.findById(caseId, user);
-    const entity = await this.caseRepository.addLawyer(caseId, dto.lawyerId);
+    // Fetch lawyer to get userId
+    const lawyer = await this.prismaService.lawyer.findUnique({
+      where: { id: dto.lawyerId },
+      select: { userId: true },
+    });
+    if (!lawyer) throw new NotFoundException('Lawyer not found');
+    const entity = await this.caseRepository.addLawyer(caseId, lawyer.userId);
     return mapCase(entity, this.b2Service);
   }
 
   async removeLawyer(caseId: string, lawyerId: string, user?: any) {
     await this.findById(caseId, user);
-    const entity = await this.caseRepository.removeLawyer(caseId, lawyerId);
+    // Fetch lawyer to get userId
+    const lawyer = await this.prismaService.lawyer.findUnique({
+      where: { id: lawyerId },
+      select: { userId: true },
+    });
+    if (!lawyer) throw new NotFoundException('Lawyer not found');
+    const entity = await this.caseRepository.removeLawyer(
+      caseId,
+      lawyer.userId,
+    );
     return mapCase(entity, this.b2Service);
   }
 
   async addAssistant(caseId: string, dto: AssignAssistantDto, user?: any) {
     await this.findById(caseId, user);
-    await this.caseRepository.addAssistant(caseId, dto.assistantId);
+    // Fetch assistant to get userId
+    const assistant = await this.prismaService.assistant.findUnique({
+      where: { id: dto.assistantId },
+      select: { userId: true },
+    });
+    if (!assistant) throw new NotFoundException('Assistant not found');
+    await this.caseRepository.addAssistant(caseId, assistant.userId, dto.role);
     return this.findById(caseId, user);
   }
 
   async removeAssistant(caseId: string, assistantId: string, user?: any) {
     await this.findById(caseId, user);
-    await this.caseRepository.removeAssistant(caseId, assistantId);
+    // Fetch assistant to get userId
+    const assistant = await this.prismaService.assistant.findUnique({
+      where: { id: assistantId },
+      select: { userId: true },
+    });
+    if (!assistant) throw new NotFoundException('Assistant not found');
+    await this.caseRepository.removeAssistant(caseId, assistant.userId);
     return this.findById(caseId, user);
   }
 }
