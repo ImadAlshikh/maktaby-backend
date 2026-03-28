@@ -37,11 +37,10 @@ export class CaseRepository {
     });
   }
 
-  getByTenant(tenantId: string, userId?: string) {
+  getByTenant(tenantId: string) {
     return this.prismaService.case.findMany({
       where: {
         tenantId,
-        ...(userId && { assignments: { some: { userId } } }),
       },
       include: CASE_INCLUDE,
     });
@@ -52,7 +51,6 @@ export class CaseRepository {
       where: {
         id,
         tenantId,
-        ...(userId && { assignments: { some: { userId } } }),
       },
       include: CASE_INCLUDE,
     });

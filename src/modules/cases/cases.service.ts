@@ -34,7 +34,7 @@ export class CasesService {
   }
 
   async getByTenant(tenantId: string, user?: any) {
-    const cases = await this.caseRepository.getByTenant(tenantId, user?.sub);
+    const cases = await this.caseRepository.getByTenant(tenantId,);
     return Promise.all(cases.map((c) => mapCase(c, this.b2Service)));
   }
 
@@ -42,7 +42,6 @@ export class CasesService {
     const entity = await this.caseRepository.findById(
       id,
       user?.tenantId,
-      user?.sub,
     );
     if (!entity) throw new NotFoundException('Case not found');
     return mapCase(entity, this.b2Service);
