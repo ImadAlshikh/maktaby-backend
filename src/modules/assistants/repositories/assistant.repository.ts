@@ -16,7 +16,7 @@ export class AssistantRepository {
           user: {
             connectOrCreate: {
               where: { email: user.email },
-              create: { ...userData },
+              create: { ...user },
             },
           },
         },

@@ -11,16 +11,21 @@ import { ClientsModule } from './modules/clients/clients.module';
 import { FilesModule } from './modules/files/files.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { UsersModule } from './modules/users/users.module';
-import { PasswordModule } from './common/security/password.module';
+import { PasswordModule } from './modules/common/security/password.module';
 import { AssistantsModule } from './modules/assistants/assistants.module';
 import { CourtsModule } from './modules/courts/courts.module';
 import { RbacModule } from './modules/rbac/rbac.module';
+import { EmailModule } from './modules/messaging/email/email.module';
+import { EventsModule } from './modules/common/events/events.module';
+import { EventEmitterModule } from '@nestjs/event-emitter';
 
 @Module({
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
     }),
+    EventEmitterModule.forRoot(),
+    EventsModule,
     TenantsModule,
     LawyersModule,
     PrismaModule,
@@ -34,6 +39,7 @@ import { RbacModule } from './modules/rbac/rbac.module';
     AssistantsModule,
     CourtsModule,
     RbacModule,
+    EmailModule,
   ],
   controllers: [AppController],
   providers: [AppService],

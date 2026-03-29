@@ -1,6 +1,6 @@
 import { ForbiddenException, Injectable } from '@nestjs/common';
 import { UsersService } from '../users/users.service';
-import { PasswordService } from 'src/common/security/password.service';
+import { PasswordService } from 'src/modules/common/security/password.service';
 import { JwtService } from '@nestjs/jwt';
 
 @Injectable()
@@ -50,7 +50,6 @@ export class AuthService {
       tenantId,
     );
     const selectedTenant = dbUser?.tenantUsers;
-
 
     if (!selectedTenant) {
       throw new ForbiddenException('Tenant not allowed');

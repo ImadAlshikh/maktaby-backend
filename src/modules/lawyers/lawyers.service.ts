@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { LawyerRepository } from './repositories/lawyer.repository';
 import { CreateLawyerDto } from './dtos/lawyer.create.dto';
-import { PasswordService } from 'src/common/security/password.service';
+import { PasswordService } from 'src/modules/common/security/password.service';
 
 @Injectable()
 export class LawyersService {

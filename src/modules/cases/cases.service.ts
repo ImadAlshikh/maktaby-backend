@@ -1,4 +1,9 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  Inject,
+  forwardRef,
+} from '@nestjs/common';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { CaseRepository } from './repositories/case.repository';
 import { CreateCaseDto } from './dtos/case.create.dto';
@@ -7,6 +12,8 @@ import { AssignLawyerDto } from './dtos/case.assign-lawyer.dto';
 import { AssignAssistantDto } from './dtos/case.assign-assistant.dto';
 import { mapCase } from './mappers/case.mapper';
 import { B2Service } from '../b2/b2.service';
+import { EventsService } from '../common/events/events.service';
+import { Events } from '../common/events/constants/event.constants';
 
 @Injectable()
 export class CasesService {
@@ -14,6 +21,8 @@ export class CasesService {
     private readonly caseRepository: CaseRepository,
     private readonly b2Service: B2Service,
     private readonly prismaService: PrismaService,
+    @Inject(forwardRef(() => EventsService))
+    private readonly eventsService: EventsService,
   ) {}
 
   async create(data: CreateCaseDto, tenantId: string) {
@@ -30,19 +39,17 @@ export class CasesService {
     // Create case with assignments
     const caseData = { ...data, lawyerIds: userIds };
     const entity = await this.caseRepository.create(caseData, tenantId);
+    this.eventsService.emit(Events.CASE_CREATED, { id: entity.id });
     return mapCase(entity, this.b2Service);
   }
 
   async getByTenant(tenantId: string, user?: any) {
-    const cases = await this.caseRepository.getByTenant(tenantId,);
+    const cases = await this.caseRepository.getByTenant(tenantId);
     return Promise.all(cases.map((c) => mapCase(c, this.b2Service)));
   }
 
   async findById(id: string, user?: any) {
-    const entity = await this.caseRepository.findById(
-      id,
-      user?.tenantId,
-    );
+    const entity = await this.caseRepository.findById(id, user?.tenantId);
     if (!entity) throw new NotFoundException('Case not found');
     return mapCase(entity, this.b2Service);
   }

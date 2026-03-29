@@ -11,7 +11,7 @@ const prisma = new PrismaClient({ adapter });
 async function main() {
   try {
     const result = await seedCreatePermissions(prisma);
-    console.log('Seeding permissions finished:', result);
+    console.log('Seeding finished');
   } catch (e) {
     console.error('Seeding error:', e);
     process.exit(1);
