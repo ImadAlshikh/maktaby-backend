@@ -16,10 +16,7 @@ export class CaseEventHandler {
   @OnEvent(Events.CASE_CREATED)
   async handle(event: CaseCreatedEvent) {
     const caseData = await this.casesService.findById(event.id);
-    const emailInfo = await this.emailService.sendWelcomeMail({
-      name: caseData.client.name,
-      email: caseData.client.email!,
-    });
 
+    // return emailInfo;
   }
 }
