@@ -16,7 +16,6 @@ import { RequiredPermissionsGuard } from '../auth/guards/required-permissions.gu
 import { RequiredPermissions } from '../auth/decorators/required-permissions.decorator';
 import {
   TenantPermission,
-  UserPermissions,
 } from '../auth/constants/tenant-permission.constants';
 
 @UseGuards(TenantJwtAuthGuard, RequiredPermissionsGuard)
@@ -44,7 +43,7 @@ export class AssistantsController {
 
   @RequiredPermissions(TenantPermission.USER.UPDATE)
   @Patch(':id')
-  @RequiredPermissions(UserPermissions.UPDATE)
+  @RequiredPermissions(TenantPermission.USER.UPDATE)
   update(@Param('id') id: string, @Body() data: UpdateAssistantDto) {
     return this.assistantsService.update(id, data);
   }

@@ -18,7 +18,6 @@ import { RbacModule } from './modules/rbac/rbac.module';
 import { EmailModule } from './modules/messaging/email/email.module';
 import { EventsModule } from './modules/common/events/events.module';
 import { EventEmitterModule } from '@nestjs/event-emitter';
-import { TemplatesModule } from './modules/messaging/templates/templates.module';
 
 @Module({
   imports: [
@@ -41,7 +40,6 @@ import { TemplatesModule } from './modules/messaging/templates/templates.module'
     CourtsModule,
     RbacModule,
     EmailModule,
-    TemplatesModule,
   ],
   controllers: [AppController],
   providers: [AppService],

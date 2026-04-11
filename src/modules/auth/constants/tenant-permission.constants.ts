@@ -1,39 +1,46 @@
-export const CasePermissions = {
+const CasePermissions = {
   CREATE: 'case:create',
   READ: 'case:read',
   UPDATE: 'case:update',
   DELETE: 'case:delete',
 } as const;
 
-export const UserPermissions = {
+const UserPermissions = {
   CREATE: 'user:create',
   READ: 'user:read',
   UPDATE: 'user:update',
   DELETE: 'user:delete',
 } as const;
 
-export const ClientPermissions = {
+const ClientPermissions = {
   CREATE: 'client:create',
   READ: 'client:read',
   UPDATE: 'client:update',
   DELETE: 'client:delete',
 } as const;
 
-export const FilePermissions = {
+const FilePermissions = {
   CREATE: 'file:create',
   READ: 'file:read',
   UPDATE: 'file:update',
   DELETE: 'file:delete',
 } as const;
 
-export const RolePermissions = {
+const RolePermissions = {
   CREATE: 'role:create',
   READ: 'role:read',
   UPDATE: 'role:update',
   DELETE: 'role:delete',
 } as const;
 
-export const CaseAssignmentPermissions = {};
+const CaseAssignmentPermissions = {};
+
+const TemplatePermissions = {
+  CREATE: 'template:create',
+  READ: 'template:read',
+  UPDATE: 'template:update',
+  DELETE: 'template:delete',
+};
 
 export const TenantPermission = {
   CASE: CasePermissions,
@@ -45,6 +52,8 @@ export const TenantPermission = {
   FILE: FilePermissions,
 
   ROLE: RolePermissions,
+
+  TEMPLATE: TemplatePermissions,
 } as const;
 
 export type TenantPermission =

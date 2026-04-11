@@ -41,7 +41,7 @@ export class B2Service {
         Bucket: this.configService.get<string>('B2_BUCKET'),
         Key: key,
       }),
-      { expiresIn: 60 },
+      { expiresIn: 60 * 30 },
     );
   }
 

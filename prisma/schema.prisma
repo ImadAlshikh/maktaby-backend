@@ -57,7 +57,6 @@ model Tenant {
   roles       TenantRole[]
   categories  CaseCategory[]
   courts      Court[]
-  templates   TemplateOverride[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @default(now()) @updatedAt
@@ -282,29 +281,3 @@ model File {
   @@index([caseId])
 }
 
-//////////////////////////////////////////
-/// TEMPLATES MODULE
-//////////////////////////////////////////
-model Template {
-  id      String @id @default(uuid())
-  key     String @unique
-  subject String
-  body    String
-
-  overrides TemplateOverride[]
-}
-
-model TemplateOverride {
-  key String
-
-  template   Template @relation(fields: [templateId], references: [id])
-  templateId String
-
-  tenant   Tenant @relation(fields: [tenantId], references: [id])
-  tenantId String
-
-  subject String?
-  body    String?
-
-  @@unique([tenantId, key])
-}
