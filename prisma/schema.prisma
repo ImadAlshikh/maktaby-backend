@@ -39,6 +39,8 @@ model User {
   tenantUsers     TenantUser[]
   systemRoles     SystemUserRole[]
   caseAssignments CaseAssignment[]
+  taskAssignees   Task[]           @relation("assignee")
+  taskAssignments Task[]           @relation("createdBy")
 
   createdAt DateTime @default(now())
   updatedAt DateTime @default(now()) @updatedAt
@@ -54,6 +56,7 @@ model Tenant {
   tenantUsers TenantUser[]
   clients     Client[]
   cases       Case[]
+  tasks       Task[]
   roles       TenantRole[]
   categories  CaseCategory[]
   courts      Court[]
@@ -281,3 +284,31 @@ model File {
   @@index([caseId])
 }
 
+//////////////////////////////////////////
+/// TASKS MODULE
+//////////////////////////////////////////
+model Task {
+  id          String       @id @default(uuid())
+  title       String
+  description String?
+  priority    TaskPriority @default(NORMAL)
+
+  tenant   Tenant @relation(fields: [tenantId], references: [id])
+  tenantId String
+
+  assignee   User   @relation(name: "assignee", fields: [assigneeId], references: [id])
+  assigneeId String
+
+  createdBy   User   @relation(name: "createdBy", fields: [createdById], references: [id])
+  createdById String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+enum TaskPriority {
+  VERY_HIGH
+  HIGH
+  NORMAL
+  LOW
+}

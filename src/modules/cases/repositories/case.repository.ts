@@ -139,4 +139,27 @@ export class CaseRepository {
       include: CASE_INCLUDE,
     });
   }
+
+  // Lawyer lookup methods
+  async findLawyersByIds(lawyerIds: string[]) {
+    return this.prismaService.lawyer.findMany({
+      where: { id: { in: lawyerIds } },
+      select: { userId: true },
+    });
+  }
+
+  async findLawyerById(lawyerId: string) {
+    return this.prismaService.lawyer.findUnique({
+      where: { id: lawyerId },
+      select: { userId: true },
+    });
+  }
+
+  // Assistant lookup methods
+  async findAssistantById(assistantId: string) {
+    return this.prismaService.assistant.findUnique({
+      where: { id: assistantId },
+      select: { userId: true },
+    });
+  }
 }
